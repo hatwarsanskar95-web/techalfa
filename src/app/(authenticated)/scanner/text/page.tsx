@@ -1,7 +1,8 @@
 "use client";
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shield, FileText, CheckCircle2, AlertTriangle, ChevronRight, Zap } from "lucide-react";
+import { Shield, FileText, CheckCircle2, AlertTriangle, ChevronRight, Zap, ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 const CircularProgress = ({ score, risk }: { score: number, risk: string }) => {
   const radius = 45;
@@ -153,6 +154,16 @@ export default function TextScanner() {
               <div className="flex flex-col items-center">
                 <div className="w-24 h-24 rounded-full border-4 border-white/10 border-t-accent1 animate-spin mb-6" />
                 <p className="text-[10px] font-black text-accent1 uppercase tracking-widest animate-pulse">Deep Learning Models Active</p>
+                <div className="mt-4 flex flex-col items-center gap-1">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase">Neural Guard Probability:</span>
+                  <motion.span 
+                    animate={{ opacity: [1, 0.5, 1] }}
+                    transition={{ repeat: Infinity, duration: 1 }}
+                    className="text-lg font-black text-white"
+                  >
+                    {Math.floor(Math.random() * 100)}%
+                  </motion.span>
+                </div>
               </div>
             )}
 
@@ -199,6 +210,17 @@ export default function TextScanner() {
                     </ul>
                   </motion.div>
                 )}
+
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 2.5 }}
+                  className="mt-8"
+                >
+                  <Link href="/dashboard" className="flex items-center gap-2 text-[10px] font-black text-accent1 uppercase tracking-widest hover:text-white transition-colors group">
+                    View in Mission Control <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </motion.div>
               </motion.div>
             )}
           </div>

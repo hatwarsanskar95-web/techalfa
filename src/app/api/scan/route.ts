@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { auth } from "@insforge/nextjs/server";
+import { createClient } from "@insforge/sdk";
 
 export async function POST(req: Request) {
   try {
@@ -63,6 +65,30 @@ You MUST output a raw JSON object (and nothing else) with the following exact st
     }
 
     const parsedResult = JSON.parse(rawContent);
+
+    // PERSISTENCE: Save to fraud_logs table
+    const { userId, token } = await auth();
+    if (userId && token) {
+      const insforge = createClient({
+        baseUrl: process.env.NEXT_PUBLIC_INSFORGE_BASE_URL || 'https://4rvzkt88.ap-southeast.insforge.app',
+        edgeFunctionToken: token,
+      });
+
+      const { error: dbError } = await insforge.database
+        .from('fraud_logs')
+        .insert([{
+          user_id: userId,
+          type: type.toUpperCase(),
+          content: content,
+          risk_score: parsedResult.score,
+          is_fraud: parsedResult.risk === 'HIGH',
+          reason: parsedResult.message
+        }]);
+
+      if (dbError) {
+        console.error("Database persistence error:", dbError);
+      }
+    }
 
     return NextResponse.json(parsedResult);
   } catch (error) {

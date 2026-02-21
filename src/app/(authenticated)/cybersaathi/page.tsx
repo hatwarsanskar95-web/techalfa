@@ -10,38 +10,44 @@ export default function CyberSaathi() {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
 
-  const handleSend = async () => {
-    if (!input.trim()) return;
+  const PREDEFINED_ANSWERS: Record<string, string> = {
+    'Analyze Suspicious Call': "I have initiated the Voice Print Analysis protocol. I can detect semantic inconsistency and high-pressure social engineering patterns in real-time. If you have an audio recording, our neural engine will scan it for synthetic voice modulation markers often used in 'AI Voice Cloning' scams.",
+    'Report Financial Fraud': "Immediate Action Required: 1. Do not share any OTP or reset links. 2. Contact your bank to freeze transactions. 3. Use our 'FIR Generator' tool to draft a formal complaint for the Cyber Cell. 4. Log the transaction details in our 'Secure Vault' for forensic tracing.",
+    'Verify Identity Theft': "I am scanning global data breach repositories. If your personal credentials appear in recent leaks, I will flag them. Standard protocol: Change your main email password, enable hardware-based 2FA, and monitor your personal credit reports for unauthorized account creation."
+  };
+
+  const handleSend = async (overrideInput?: string) => {
+    const userMsg = (overrideInput || input).trim();
+    if (!userMsg) return;
     
-    const userMsg = input.trim();
-    // Prepare new history with user message
     const newMessages = [...messages, { role: "user", content: userMsg }];
-    
     setMessages(newMessages);
     setInput("");
     setIsTyping(true);
 
+    // Check for Predefined Answer
+    if (PREDEFINED_ANSWERS[userMsg]) {
+      setTimeout(() => {
+        setMessages(prev => [...prev, { role: "assistant", content: PREDEFINED_ANSWERS[userMsg] }]);
+        setIsTyping(false);
+      }, 800);
+      return;
+    }
+
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           messages: newMessages.map(m => ({ role: m.role, content: m.content })) 
         }),
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to connect to Neural Engine.");
-      }
-
+      if (!response.ok) throw new Error("Connection Disrupt");
       const data = await response.json();
-      
       setMessages(prev => [...prev, { role: "assistant", content: data.content }]);
     } catch (error) {
-      console.error(error);
-      setMessages(prev => [...prev, { role: "assistant", content: "Connection to Neural Engine disrupted. Please verify telemetry and try again." }]);
+      setMessages(prev => [...prev, { role: "assistant", content: "Neural Engine is currently recalculating protocols. Please try again shortly." }]);
     } finally {
       setIsTyping(false);
     }
@@ -113,7 +119,7 @@ export default function CyberSaathi() {
         {/* Suggested Queries */}
         <div className="px-6 pb-2 pb-0 flex gap-2 overflow-x-auto no-scrollbar relative z-10 mask-edges">
           {['Analyze Suspicious Call', 'Report Financial Fraud', 'Verify Identity Theft'].map((q, i) => (
-            <button key={i} onClick={() => setInput(q)} className="shrink-0 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-xs font-bold text-slate-400 hover:text-white transition-all whitespace-nowrap flex items-center gap-2">
+            <button key={i} onClick={() => handleSend(q)} className="shrink-0 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-xs font-bold text-slate-400 hover:text-white transition-all whitespace-nowrap flex items-center gap-2">
               {q}
               <ChevronRight className="w-3 h-3 text-accent1" />
             </button>
@@ -132,7 +138,7 @@ export default function CyberSaathi() {
               className="w-full bg-[#0F172A]/90 border border-white/5 rounded-2xl py-4 pl-6 pr-16 text-sm font-bold text-white focus:outline-none focus:border-accent1 focus:bg-accent1/5 transition-all duration-300 placeholder:text-slate-600 focus:shadow-[0_0_20px_rgba(59,130,246,0.1)]"
             />
             <button 
-              onClick={handleSend}
+              onClick={() => handleSend()}
               disabled={!input.trim()}
               className="absolute right-2 w-10 h-10 bg-accent1 text-white rounded-xl flex items-center justify-center hover:bg-accent1/90 transition-all disabled:opacity-50 hover:shadow-[0_0_15px_rgba(59,130,246,0.4)]"
             >

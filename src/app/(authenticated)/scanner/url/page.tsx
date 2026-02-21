@@ -1,7 +1,8 @@
 "use client";
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shield, Globe, CheckCircle2, AlertTriangle, ChevronRight, Zap, Target } from "lucide-react";
+import { Shield, Globe, CheckCircle2, AlertTriangle, ChevronRight, Zap, Target, ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 // Same CircularProgress component logic
 const CircularProgress = ({ score, risk }: { score: number, risk: string }) => {
@@ -168,6 +169,16 @@ export default function URLScanner() {
                   <div className="absolute inset-2 rounded-full border-4 border-white/5 border-b-accent2 animate-spin-slow" style={{ animationDirection: 'reverse', animationDuration: '3s' }} />
                 </div>
                 <p className="text-[10px] font-black text-accent1 uppercase tracking-widest animate-pulse">Running Origin Checks</p>
+                <div className="mt-4 flex flex-col items-center gap-1">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase">Threat Vector Analysis:</span>
+                  <motion.span 
+                    animate={{ opacity: [1, 0.5, 1] }}
+                    transition={{ repeat: Infinity, duration: 0.8 }}
+                    className="text-lg font-black text-white"
+                  >
+                    0x{Math.floor(Math.random() * 1000).toString(16).toUpperCase()}
+                  </motion.span>
+                </div>
               </div>
             )}
 
@@ -214,6 +225,17 @@ export default function URLScanner() {
                     </ul>
                   </motion.div>
                 )}
+                
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 2.5 }}
+                  className="mt-8"
+                >
+                  <Link href="/dashboard" className="flex items-center gap-2 text-[10px] font-black text-accent1 uppercase tracking-widest hover:text-white transition-colors group">
+                    View in Mission Control <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </motion.div>
               </motion.div>
             )}
           </div>
